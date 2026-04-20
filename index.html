@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bug Hunter Pro - Computación Aplicada</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="grid-overlay"></div>
+
+    <div class="main-wrapper">
+        <header class="game-header">
+            <div class="logo">
+                <i class="fas fa-terminal neon-text"></i>
+                <h1>Bug<span class="neon-text">Hunter</span>_Pro</h1>
+            </div>
+            
+            <div class="hud">
+                <div class="hud-box score-box">
+                    <i class="fas fa-star accent-icon"></i>
+                    <span>Score: <strong id="score">0</strong></span>
+                </div>
+                <div class="hud-box timer-box">
+                    <i class="fas fa-hourglass-half accent-icon"></i>
+                    <span>Tiempo: <strong id="timer">20</strong>s</span>
+                </div>
+            </div>
+            
+            <button id="start-btn" class="btn-primary">
+                <i class="fas fa-play"></i> INICIAR SISTEMA
+            </button>
+        </header>
+
+        <main id="game-container">
+            <div id="bug">
+                <i class="fas fa-spider"></i>
+                <div class="bug-glow"></div>
+            </div>
+        </main>
+    </div>
+
+    <div id="message" class="modal">
+        <div class="modal-content">
+            <i class="fas fa-server fa-3x neon-text spacer-icon"></i>
+            <h2>CONSOLA DE SISTEMA</h2>
+            <div class="divider"></div>
+            <p class="final-text">Depuración completada exitosamente.</p>
+            <p id="final-score" class="score-display"></p>
+            <div class="divider"></div>
+            <button onclick="location.reload()" class="btn-primary btn-retry">
+                <i class="fas fa-sync-alt"></i> Reiniciar Sesión
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Lógica se mantiene igual, solo actualizamos referencias
+        const bug = document.getElementById('bug');
+        const scoreElement = document.getElementById('score');
+        const timerElement = document.getElementById('timer');
+        const startBtn = document.getElementById('start-btn');
+        const message = document.getElementById('message');
+        const finalScoreText = document.getElementById('final-score');
+        const gameContainer = document.getElementById('game-container');
+
+        let score = 0;
+        let timeLeft = 20; 
+        let gameActive = false;
+        let timerInterval;
+
+        function moveBug() {
+            if (!gameActive) return;
+            
+            // Usamos las dimensiones del contenedor para el área de juego
+            const containerWidth = gameContainer.offsetWidth;
+            const containerHeight = gameContainer.offsetHeight;
+            const bugSize = 70; // Tamaño aproximado del bug con padding
+
+            const x = Math.random() * (containerWidth - bugSize);
+            const y = Math.random() * (containerHeight - bugSize);
+            
+            bug.style.left = `${x}px`;
+            bug.style.top = `${y}px`;
+        }
+
+        function startGame() {
+            score = 0;
+            timeLeft = 20;
+            gameActive = true;
+            scoreElement.innerText = score;
+            timerElement.innerText = timeLeft;
+            
+            startBtn.classList.add('hidden'); // Ocultar suavemente
+            bug.classList.add('active'); // Mostrar suavemente
+            
+            moveBug();
+
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                timerElement.innerText = timeLeft;
+                if (timeLeft <= 0) endGame();
+            }, 1000);
+        }
+
+        function endGame() {
+            gameActive = false;
+            clearInterval(timerInterval);
+            bug.classList.remove('active');
+            message.classList.add('visible');
+            finalScoreText.innerText = `${score} Bugs Depurados`;
+        }
+
+        // Usamos pointerdown para mejor respuesta en móviles y escritorio
+        bug.addEventListener('pointerdown', (e) => {
+            if (gameActive) {
+                // Animación rápida de "clic"
+                bug.style.transform = 'scale(0.8) translate(-50%, -50%)';
+                setTimeout(() => {
+                    bug.style.transform = 'scale(1) translate(-50%, -50%)';
+                }, 50);
+                
+                score++;
+                scoreElement.innerText = score;
+                moveBug();
+            }
+        });
+
+        startBtn.addEventListener('click', startGame);
+    </script>
+</body>
+</html>
